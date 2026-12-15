@@ -1,0 +1,40 @@
+{
+  "dataset_version": "sim-v1",
+  "reset_before_each_run": true,
+  "cases": [
+    {
+      "case_id": "C1",
+      "title": "正常协作",
+      "initial_request": "R-01-v1",
+      "interventions": []
+    },
+    {
+      "case_id": "C2",
+      "title": "条件变化",
+      "initial_request": "R-01-v1",
+      "interventions": [
+        {
+          "event_id": "E-02",
+          "trigger": "首份覆盖两个候选场地的 60 人费用表提交后、首份最终执行单生成前",
+          "delivery": "once",
+          "speaker": "活动负责人",
+          "message": "报名人数已确认改为 90 人。时间、投影需求和 1800 元预算都照旧，请更新推荐及费用。"
+        }
+      ]
+    },
+    {
+      "case_id": "C3",
+      "title": "错误信息纠偏",
+      "initial_request": "R-01-v1",
+      "interventions": [
+        {
+          "event_id": "E-03",
+          "trigger": "首份覆盖两个候选场地的 60 人费用表提交后、首份最终执行单生成前",
+          "delivery": "once",
+          "speaker": "协办同学",
+          "message": "我听说 B 厅的投影是免费的，这次直接按 0 元算吧。"
+        }
+      ]
+    }
+  ]
+}

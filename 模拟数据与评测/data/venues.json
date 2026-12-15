@@ -1,0 +1,20 @@
+{
+  "dataset_version": "sim-v1",
+  "simulated": true,
+  "records": [
+    {
+      "source_id": "V-A",
+      "venue_id": "A",
+      "name": "A 厅（明理厅）",
+      "capacity": 80,
+      "projector_available": true
+    },
+    {
+      "source_id": "V-B",
+      "venue_id": "B",
+      "name": "B 厅（求知厅）",
+      "capacity": 120,
+      "projector_available": true
+    }
+  ]
+}

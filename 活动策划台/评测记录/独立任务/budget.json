@@ -1,0 +1,224 @@
+{
+  "claims": [],
+  "cost": [
+    {
+      "balance": 60,
+      "budget_ref": "J8",
+      "items": [
+        {
+          "label": "场租",
+          "qty": 1,
+          "ref": "Q1-B-rent",
+          "subtotal": 900,
+          "unit": 900
+        },
+        {
+          "label": "投影",
+          "qty": 1,
+          "ref": "Q1-B-projector",
+          "subtotal": 300,
+          "unit": 300
+        },
+        {
+          "label": "物料",
+          "qty": 90,
+          "ref": "Q1-B-materials",
+          "subtotal": 540,
+          "unit": 6
+        }
+      ],
+      "ref": "J7",
+      "total": 1740,
+      "venue": "B"
+    }
+  ],
+  "created": "2026-12-15T11:11:12+08:00",
+  "fields": {
+    "attendees": 90,
+    "budget": 1800,
+    "date": "2026-12-18",
+    "projector": true,
+    "title": "讲座"
+  },
+  "id": "8d254a86-8187-46b7-bf28-c2b4b0d90dbc",
+  "ledger": [
+    {
+      "conflicts": [],
+      "id": "J1",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "活动名称 · 讲座"
+    },
+    {
+      "conflicts": [],
+      "id": "J2",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "活动日期 · 2026-12-18"
+    },
+    {
+      "conflicts": [],
+      "id": "J3",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "人数 · 90"
+    },
+    {
+      "conflicts": [],
+      "id": "J4",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "预算 · 1800"
+    },
+    {
+      "conflicts": [],
+      "id": "J5",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "投影需求 · True"
+    },
+    {
+      "conflicts": [],
+      "id": "J6",
+      "kind": "target",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1",
+        "IN-B"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "B 厅费用测算"
+    },
+    {
+      "conflicts": [],
+      "id": "J7",
+      "kind": "cost",
+      "role": "budget",
+      "status": "采纳",
+      "supports": [
+        "J6",
+        "J3",
+        "J5",
+        "Q1-B-rent",
+        "Q1-B-projector",
+        "Q1-B-materials"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "B 厅费用合计 1,740 元"
+    },
+    {
+      "conflicts": [],
+      "id": "J8",
+      "kind": "limit",
+      "role": "budget",
+      "status": "采纳",
+      "supports": [
+        "J7",
+        "J4"
+      ],
+      "time": "2026-12-15T11:11:13+08:00",
+      "title": "B 厅预算差额 60 元"
+    }
+  ],
+  "messages": [
+    {
+      "id": "M1",
+      "refs": [],
+      "role": "user",
+      "text": "请按 Q1 计算 B 厅在 2026 年 12 月 18 日办 90 人讲座的费用，需要投影，预算 1800 元。列出费用明细和余额。",
+      "time": "2026-12-15T11:11:12+08:00"
+    },
+    {
+      "id": "M2",
+      "refs": [
+        "J7"
+      ],
+      "role": "budget",
+      "text": "B 厅费用合计 1,740 元。",
+      "time": "2026-12-15T11:11:13+08:00"
+    }
+  ],
+  "notes": [],
+  "origins": {
+    "attendees": "J3",
+    "budget": "J4",
+    "date": "J2",
+    "projector": "J5",
+    "title": "J1"
+  },
+  "phase": "done",
+  "plan": null,
+  "rev": 0,
+  "role": "budget",
+  "sources": {
+    "IN-B": {
+      "场地": "B",
+      "来源": "用户指定的核价对象"
+    },
+    "Q1-B-materials": {
+      "item": "materials",
+      "source_id": "Q1-B-materials",
+      "unit": "per_attendee",
+      "unit_price_yuan": 6,
+      "venue_id": "B"
+    },
+    "Q1-B-projector": {
+      "item": "projector",
+      "source_id": "Q1-B-projector",
+      "unit": "per_event",
+      "unit_price_yuan": 300,
+      "venue_id": "B"
+    },
+    "Q1-B-rent": {
+      "item": "rent",
+      "source_id": "Q1-B-rent",
+      "unit": "per_event",
+      "unit_price_yuan": 900,
+      "venue_id": "B"
+    }
+  },
+  "stats": {
+    "calls": 2,
+    "input": 763,
+    "last_error": "",
+    "output": 48
+  },
+  "task": "请按 Q1 计算 B 厅在 2026 年 12 月 18 日办 90 人讲座的费用，需要投影，预算 1800 元。列出费用明细和余额。",
+  "task_options": {
+    "venue": "auto"
+  },
+  "updated": "2026-12-15T11:11:13+08:00",
+  "venue": [
+    {
+      "ok": true,
+      "ref": "J6",
+      "venue": "B"
+    }
+  ]
+}

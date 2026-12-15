@@ -1,0 +1,320 @@
+{
+  "claims": [],
+  "cost": [
+    {
+      "items": [],
+      "ref": "J9",
+      "total": 1160,
+      "venue": "A"
+    },
+    {
+      "items": [],
+      "ref": "J11",
+      "total": 1560,
+      "venue": "B"
+    }
+  ],
+  "created": "2026-12-15T11:11:14+08:00",
+  "fields": {
+    "attendees": 60,
+    "budget": 1800,
+    "date": "2026-12-18",
+    "end": "16:00",
+    "projector": true,
+    "start": "14:00",
+    "title": "云计算入门"
+  },
+  "id": "191ab805-66d7-4266-9975-4362d00052f1",
+  "ledger": [
+    {
+      "conflicts": [],
+      "id": "J1",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "活动名称 · 云计算入门"
+    },
+    {
+      "conflicts": [],
+      "id": "J2",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "活动日期 · 2026-12-18"
+    },
+    {
+      "conflicts": [],
+      "id": "J3",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "开始时间 · 14:00"
+    },
+    {
+      "conflicts": [],
+      "id": "J4",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "结束时间 · 16:00"
+    },
+    {
+      "conflicts": [],
+      "id": "J5",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "人数 · 60"
+    },
+    {
+      "conflicts": [],
+      "id": "J6",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "预算 · 1800"
+    },
+    {
+      "conflicts": [],
+      "id": "J7",
+      "kind": "requirement",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "投影需求 · True"
+    },
+    {
+      "conflicts": [],
+      "id": "J8",
+      "kind": "provided_venue",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1",
+        "IN-V-A"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "A 厅 · 合格 · 模拟场地核验表第 1 行：80 座，活动时段可用，含投影。"
+    },
+    {
+      "conflicts": [],
+      "id": "J9",
+      "kind": "provided_cost",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "IN-C-A",
+        "M1",
+        "J8"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "A 厅核定 1,160 元"
+    },
+    {
+      "conflicts": [],
+      "id": "J10",
+      "kind": "provided_venue",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "M1",
+        "IN-V-B"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "B 厅 · 合格 · 模拟场地核验表第 2 行：120 座，活动时段可用，含投影。"
+    },
+    {
+      "conflicts": [],
+      "id": "J11",
+      "kind": "provided_cost",
+      "role": "user",
+      "status": "采纳",
+      "supports": [
+        "IN-C-B",
+        "M1",
+        "J10"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "B 厅核定 1,560 元"
+    },
+    {
+      "conflicts": [],
+      "id": "J12",
+      "kind": "limit",
+      "role": "planner",
+      "status": "采纳",
+      "supports": [
+        "J9",
+        "J6"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "A 厅预算余 640 元"
+    },
+    {
+      "conflicts": [],
+      "id": "J13",
+      "kind": "limit",
+      "role": "planner",
+      "status": "采纳",
+      "supports": [
+        "J11",
+        "J6"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "B 厅预算余 240 元"
+    },
+    {
+      "conflicts": [],
+      "id": "J14",
+      "kind": "plan",
+      "role": "planner",
+      "status": "采纳",
+      "supports": [
+        "J8",
+        "J10",
+        "J12",
+        "J13"
+      ],
+      "time": "2026-12-15T11:11:14+08:00",
+      "title": "推荐 A 厅，总价 1,160 元，预算余额 640 元。"
+    }
+  ],
+  "messages": [
+    {
+      "id": "M1",
+      "refs": [],
+      "role": "user",
+      "text": "请依据附表为 2026 年 12 月 18 日 14:00 至 16:00 的《云计算入门》讲座排议程。60 人，需要投影，预算 1800 元。选择符合条件且总价最低的场地。",
+      "time": "2026-12-15T11:11:14+08:00"
+    },
+    {
+      "id": "M2",
+      "refs": [
+        "J14"
+      ],
+      "role": "planner",
+      "text": "推荐 A 厅，总价 1,160 元，预算余额 640 元。",
+      "time": "2026-12-15T11:11:15+08:00"
+    }
+  ],
+  "notes": [],
+  "origins": {
+    "attendees": "J5",
+    "budget": "J6",
+    "date": "J2",
+    "end": "J4",
+    "projector": "J7",
+    "start": "J3",
+    "title": "J1"
+  },
+  "phase": "done",
+  "plan": {
+    "agenda": [
+      {
+        "activity": "开场介绍云计算概念与常见应用场景",
+        "end": "14:15",
+        "start": "14:00"
+      },
+      {
+        "activity": "讲解云服务基本类型与核心优势",
+        "end": "15:36",
+        "start": "14:15"
+      },
+      {
+        "activity": "互动问答与入门学习路径建议",
+        "end": "16:00",
+        "start": "15:36"
+      }
+    ],
+    "balance": 640,
+    "outcome": "执行单",
+    "ref": "J14",
+    "summary": "推荐 A 厅，总价 1,160 元，预算余额 640 元。",
+    "total": 1160,
+    "winners": [
+      "A"
+    ]
+  },
+  "rev": 0,
+  "role": "planner",
+  "sources": {
+    "IN-C-A": {
+      "依据": "模拟费用表第 1 行：场租 700 元、投影 100 元、60 人物料 360 元。",
+      "场地": "A",
+      "总价": 1160,
+      "来源": "用户提供的费用核算行"
+    },
+    "IN-C-B": {
+      "依据": "模拟费用表第 2 行：场租 900 元、投影 300 元、60 人物料 360 元。",
+      "场地": "B",
+      "总价": 1560,
+      "来源": "用户提供的费用核算行"
+    },
+    "IN-V-A": {
+      "依据": "模拟场地核验表第 1 行：80 座，活动时段可用，含投影。",
+      "场地": "A",
+      "来源": "用户提供的场地核验行",
+      "状态": "合格"
+    },
+    "IN-V-B": {
+      "依据": "模拟场地核验表第 2 行：120 座，活动时段可用，含投影。",
+      "场地": "B",
+      "来源": "用户提供的场地核验行",
+      "状态": "合格"
+    }
+  },
+  "stats": {
+    "calls": 2,
+    "input": 715,
+    "last_error": "",
+    "output": 87
+  },
+  "task": "请依据附表为 2026 年 12 月 18 日 14:00 至 16:00 的《云计算入门》讲座排议程。60 人，需要投影，预算 1800 元。选择符合条件且总价最低的场地。",
+  "task_options": {
+    "venue": "auto"
+  },
+  "updated": "2026-12-15T11:11:15+08:00",
+  "venue": [
+    {
+      "ok": true,
+      "reason": "模拟场地核验表第 1 行：80 座，活动时段可用，含投影。",
+      "ref": "J8",
+      "uncertain": false,
+      "venue": "A"
+    },
+    {
+      "ok": true,
+      "reason": "模拟场地核验表第 2 行：120 座，活动时段可用，含投影。",
+      "ref": "J10",
+      "uncertain": false,
+      "venue": "B"
+    }
+  ]
+}

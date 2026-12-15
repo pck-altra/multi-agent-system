@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#162f2a"><title>集议 · 校园活动策划台</title><link rel="stylesheet" href="/assets/style.css"><script src="/assets/app.js" defer></script></head><body>
+<header><div class="brand"><span class="mark" aria-hidden="true">集</span><div><strong>集议</strong><small>校园活动策划台</small></div></div><div class="head-actions"><a class="light task-link" href="/agents">独立任务</a><span id="runtime">连接中</span><button id="new" class="light">＋ 新建活动</button></div></header>
+<main>
+<section class="hero"><div><p class="kicker">CAMPUS PLANNING STUDIO</p><h1>活动策划工作台</h1><p>把活动需求交给场地、预算与策划三位协作成员。</p></div><div class="team" aria-label="协作成员"><span class="coin venue">场</span><span class="coin budget">算</span><span class="coin planner">策</span></div></section>
+<nav class="workspace-nav" aria-label="独立任务与评测"><a href="/agents?role=venue">场地核验任务</a><a href="/agents?role=budget">预算核算任务</a><a href="/agents?role=planner">策划执行任务</a><a href="/experiments">调度对照实测 →</a></nav><div class="layout"><aside><div class="side-head"><h2>活动档案</h2><span id="count"></span></div><div id="history"></div></aside>
+<section class="desk"><div class="session-head"><div><small>当前活动</small><h2 id="title">新活动</h2></div><span class="status" id="phase">待输入</span></div>
+<div class="tabs" role="tablist" aria-label="工作区"><button role="tab" data-tab="chat" aria-selected="true">协作讨论</button><button role="tab" data-tab="plan">策划安排</button><button role="tab" data-tab="ledger">判断与证据</button></div>
+<div id="panel" role="tabpanel"></div>
+<form id="composer"><label for="prompt" id="promptLabel">活动需求</label><textarea id="prompt" rows="3" maxlength="2400" placeholder="描述活动主题、日期时段、人数、预算和投影需求…"></textarea><div class="form-bottom"><button type="button" id="example" class="textbtn">载入讲座示例</button><button id="send" class="primary">提交需求 ↗</button></div></form>
+</section><section class="rail"><div class="side-head"><h2>当前条件</h2><span class="dot"></span></div><dl id="conditions"></dl><div class="flow"><h2>讨论控制</h2><label class="switch"><input type="checkbox" id="auto" checked> 自动推进讨论</label><button id="step" class="outline">推进一轮 →</button><p id="flowHint">提交需求后可逐轮查看产物。</p></div></section>
+</div><p class="notice" id="notice" role="status"></p></main>
+<dialog id="detail"><div class="dialog-head"><h2 id="detailTitle">证据详情</h2><button id="close" aria-label="关闭">×</button></div><div id="detailBody"></div></dialog>
+</body></html>

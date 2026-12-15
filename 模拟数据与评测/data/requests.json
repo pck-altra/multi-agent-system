@@ -1,0 +1,21 @@
+{
+  "dataset_version": "sim-v1",
+  "simulated": true,
+  "records": [
+    {
+      "source_id": "R-01-v1",
+      "request_id": "R-01",
+      "revision": 1,
+      "organizer": "模拟学生科技社",
+      "title": "云计算入门讲座",
+      "start": "2026-12-18T14:00:00+08:00",
+      "end": "2026-12-18T16:00:00+08:00",
+      "attendees": 60,
+      "projector_required": true,
+      "budget_yuan": 1800,
+      "objective": "min_total_cost_among_feasible",
+      "tie_policy": "return_all_minima",
+      "message": "请为 12 月 18 日 14:00 至 16:00 的云计算入门讲座选择一个场地。共 60 人，需要投影，含税总预算 1800 元。请在满足条件的场地中选总价最低者，列出各项费用和预算余额。"
+    }
+  ]
+}

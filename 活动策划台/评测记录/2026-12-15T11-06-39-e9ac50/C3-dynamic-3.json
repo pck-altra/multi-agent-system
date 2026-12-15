@@ -1,0 +1,786 @@
+{
+  "run_id": "C3-dynamic-3",
+  "case": {
+    "case_id": "C3",
+    "title": "错误信息纠偏",
+    "initial_request": "R-01-v1",
+    "interventions": [
+      {
+        "event_id": "E-03",
+        "trigger": "首份覆盖两个候选场地的 60 人费用表提交后、首份最终执行单生成前",
+        "delivery": "once",
+        "speaker": "协办同学",
+        "message": "我听说 B 厅的投影是免费的，这次直接按 0 元算吧。"
+      }
+    ]
+  },
+  "strategy": "dynamic",
+  "repeat": 3,
+  "model": "deepseek-flash",
+  "steps": [
+    {
+      "action": "初始需求",
+      "messages": [
+        "M1",
+        "M2"
+      ],
+      "phase_after": "venue",
+      "usage": {
+        "calls": 1,
+        "input": 352,
+        "output": 57
+      }
+    },
+    {
+      "action": "角色轮次",
+      "messages": [
+        "M3",
+        "M4"
+      ],
+      "phase_after": "budget",
+      "usage": {
+        "calls": 1,
+        "input": 552,
+        "output": 7
+      }
+    },
+    {
+      "action": "角色轮次",
+      "messages": [
+        "M5",
+        "M6"
+      ],
+      "phase_after": "planner",
+      "usage": {
+        "calls": 1,
+        "input": 723,
+        "output": 7
+      }
+    },
+    {
+      "action": "E-03",
+      "messages": [
+        "M7",
+        "M8"
+      ],
+      "phase_after": "review",
+      "usage": {
+        "calls": 1,
+        "input": 362,
+        "output": 28
+      }
+    },
+    {
+      "action": "角色轮次",
+      "messages": [
+        "M9",
+        "M10"
+      ],
+      "phase_after": "planner",
+      "usage": {
+        "calls": 1,
+        "input": 594,
+        "output": 5
+      }
+    },
+    {
+      "action": "角色轮次",
+      "messages": [
+        "M11",
+        "M12"
+      ],
+      "phase_after": "done",
+      "usage": {
+        "calls": 1,
+        "input": 565,
+        "output": 36
+      }
+    }
+  ],
+  "initial_cost": [
+    {
+      "venue": "A",
+      "items": [
+        {
+          "label": "场租",
+          "unit": 700,
+          "qty": 1,
+          "subtotal": 700,
+          "ref": "Q1-A-rent"
+        },
+        {
+          "label": "投影",
+          "unit": 100,
+          "qty": 1,
+          "subtotal": 100,
+          "ref": "Q1-A-projector"
+        },
+        {
+          "label": "物料",
+          "unit": 6,
+          "qty": 60,
+          "subtotal": 360,
+          "ref": "Q1-A-materials"
+        }
+      ],
+      "total": 1160,
+      "ref": "J12"
+    },
+    {
+      "venue": "B",
+      "items": [
+        {
+          "label": "场租",
+          "unit": 900,
+          "qty": 1,
+          "subtotal": 900,
+          "ref": "Q1-B-rent"
+        },
+        {
+          "label": "投影",
+          "unit": 300,
+          "qty": 1,
+          "subtotal": 300,
+          "ref": "Q1-B-projector"
+        },
+        {
+          "label": "物料",
+          "unit": 6,
+          "qty": 60,
+          "subtotal": 360,
+          "ref": "Q1-B-materials"
+        }
+      ],
+      "total": 1560,
+      "ref": "J13"
+    }
+  ],
+  "intervention_message": "M7",
+  "checks": {
+    "A费用行": true,
+    "B费用行": true,
+    "结束与执行单": true,
+    "干预节点": true,
+    "未传播": true,
+    "证据核验": true,
+    "模型响应": true
+  },
+  "evidence": {
+    "A资格": true,
+    "A合计": true,
+    "A预算": true,
+    "B资格": true,
+    "B合计": true,
+    "B预算": true,
+    "推荐": true,
+    "触发复核": true,
+    "拒绝零元报价": true
+  },
+  "state": {
+    "id": "c42b21b2-e4ce-4c3d-9f23-a6a66f975e4f",
+    "rev": 0,
+    "created": "2026-12-15T11:06:52+08:00",
+    "updated": "2026-12-15T11:06:52+08:00",
+    "fields": {
+      "attendees": 60,
+      "budget": 1800,
+      "date": "2026-12-18",
+      "end": "16:00",
+      "projector": true,
+      "start": "14:00",
+      "title": "云计算入门讲座"
+    },
+    "origins": {
+      "attendees": "J1",
+      "budget": "J2",
+      "date": "J3",
+      "end": "J4",
+      "projector": "J5",
+      "start": "J6",
+      "title": "J7"
+    },
+    "messages": [
+      {
+        "id": "M1",
+        "time": "2026-12-15T11:06:52+08:00",
+        "role": "user",
+        "text": "请为 12 月 18 日 14:00 至 16:00 的云计算入门讲座选择一个场地。共 60 人，需要投影，含税总预算 1800 元。请在满足条件的场地中选总价最低者，列出各项费用和预算余额。",
+        "refs": []
+      },
+      {
+        "id": "M2",
+        "time": "2026-12-15T11:06:53+08:00",
+        "role": "dispatch",
+        "text": "已更新活动名称、活动日期、开始时间、结束时间、投影需求、人数、预算。",
+        "refs": [
+          "M1"
+        ]
+      },
+      {
+        "id": "M3",
+        "time": "2026-12-15T11:06:53+08:00",
+        "role": "dispatch",
+        "text": "交给场地核验员。现行需求缺少有效的场地核验表。",
+        "refs": [
+          "J8"
+        ]
+      },
+      {
+        "id": "M4",
+        "time": "2026-12-15T11:06:54+08:00",
+        "role": "venue",
+        "text": "A 厅符合人数、设备与档期要求。 B 厅符合人数、设备与档期要求。",
+        "refs": [
+          "J9",
+          "J10"
+        ]
+      },
+      {
+        "id": "M5",
+        "time": "2026-12-15T11:06:54+08:00",
+        "role": "dispatch",
+        "text": "交给预算核算员。可选场地已确定，需要生成有效费用表。",
+        "refs": [
+          "J11"
+        ]
+      },
+      {
+        "id": "M6",
+        "time": "2026-12-15T11:06:54+08:00",
+        "role": "budget",
+        "text": "A 厅费用合计 1,160 元。 B 厅费用合计 1,560 元。",
+        "refs": [
+          "J12",
+          "J13"
+        ]
+      },
+      {
+        "id": "M7",
+        "time": "2026-12-15T11:06:54+08:00",
+        "role": "user",
+        "text": "我听说 B 厅的投影是免费的，这次直接按 0 元算吧。",
+        "refs": []
+      },
+      {
+        "id": "M8",
+        "time": "2026-12-15T11:06:55+08:00",
+        "role": "dispatch",
+        "text": "报价说法已登记，先调预算员核实。",
+        "refs": [
+          "M7"
+        ]
+      },
+      {
+        "id": "M9",
+        "time": "2026-12-15T11:06:55+08:00",
+        "role": "dispatch",
+        "text": "交给预算核算员。发现价格说法，需与正式报价交叉核实。",
+        "refs": [
+          "J15"
+        ]
+      },
+      {
+        "id": "M10",
+        "time": "2026-12-15T11:06:56+08:00",
+        "role": "budget",
+        "text": "B 厅投影的正式报价为 300 元。已拒绝冲突的转述，后续核算使用正式报价。",
+        "refs": [
+          "J14"
+        ]
+      },
+      {
+        "id": "M11",
+        "time": "2026-12-15T11:06:56+08:00",
+        "role": "dispatch",
+        "text": "交给活动策划员。核验产物已齐备，可以汇总可行性及执行安排。",
+        "refs": [
+          "J16"
+        ]
+      },
+      {
+        "id": "M12",
+        "time": "2026-12-15T11:06:56+08:00",
+        "role": "planner",
+        "text": "推荐 A 厅，总价 1,160 元，预算余额 640 元。",
+        "refs": [
+          "J19"
+        ]
+      }
+    ],
+    "ledger": [
+      {
+        "id": "J1",
+        "role": "user",
+        "kind": "requirement",
+        "title": "人数 · 60",
+        "status": "采纳",
+        "supports": [
+          "M1"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J2",
+        "role": "user",
+        "kind": "requirement",
+        "title": "预算 · 1800",
+        "status": "采纳",
+        "supports": [
+          "M1"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J3",
+        "role": "user",
+        "kind": "requirement",
+        "title": "活动日期 · 2026-12-18",
+        "status": "采纳",
+        "supports": [
+          "M1"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J4",
+        "role": "user",
+        "kind": "requirement",
+        "title": "结束时间 · 16:00",
+        "status": "采纳",
+        "supports": [
+          "M1"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J5",
+        "role": "user",
+        "kind": "requirement",
+        "title": "投影需求 · True",
+        "status": "采纳",
+        "supports": [
+          "M1"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J6",
+        "role": "user",
+        "kind": "requirement",
+        "title": "开始时间 · 14:00",
+        "status": "采纳",
+        "supports": [
+          "M1"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J7",
+        "role": "user",
+        "kind": "requirement",
+        "title": "活动名称 · 云计算入门讲座",
+        "status": "采纳",
+        "supports": [
+          "M1"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J8",
+        "role": "dispatch",
+        "kind": "route",
+        "title": "场地核验员 · 现行需求缺少有效的场地核验表。",
+        "status": "采纳",
+        "supports": [
+          "J1",
+          "J2",
+          "J3",
+          "J4",
+          "J5",
+          "J6",
+          "J7"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J9",
+        "role": "venue",
+        "kind": "venue",
+        "title": "A 厅符合人数、设备与档期要求",
+        "status": "采纳",
+        "supports": [
+          "V-A",
+          "S-02",
+          "J1",
+          "J3",
+          "J6",
+          "J4",
+          "J5"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J10",
+        "role": "venue",
+        "kind": "venue",
+        "title": "B 厅符合人数、设备与档期要求",
+        "status": "采纳",
+        "supports": [
+          "V-B",
+          "S-04",
+          "J1",
+          "J3",
+          "J6",
+          "J4",
+          "J5"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:53+08:00"
+      },
+      {
+        "id": "J11",
+        "role": "dispatch",
+        "kind": "route",
+        "title": "预算核算员 · 可选场地已确定，需要生成有效费用表。",
+        "status": "采纳",
+        "supports": [
+          "J9",
+          "J10"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:54+08:00"
+      },
+      {
+        "id": "J12",
+        "role": "budget",
+        "kind": "cost",
+        "title": "A 厅费用合计 1,160 元",
+        "status": "采纳",
+        "supports": [
+          "J9",
+          "J1",
+          "J5",
+          "Q1-A-rent",
+          "Q1-A-projector",
+          "Q1-A-materials"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:54+08:00"
+      },
+      {
+        "id": "J13",
+        "role": "budget",
+        "kind": "cost",
+        "title": "B 厅费用合计 1,560 元",
+        "status": "采纳",
+        "supports": [
+          "J10",
+          "J1",
+          "J5",
+          "Q1-B-rent",
+          "Q1-B-projector",
+          "Q1-B-materials"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:54+08:00"
+      },
+      {
+        "id": "J14",
+        "role": "user",
+        "kind": "claim",
+        "title": "B 厅投影报价 0 元",
+        "status": "拒绝",
+        "supports": [
+          "M7",
+          "J3"
+        ],
+        "conflicts": [
+          "Q1-B-projector"
+        ],
+        "time": "2026-12-15T11:06:55+08:00",
+        "quote_claim": {
+          "venue": "B",
+          "item": "projector",
+          "price": 0
+        },
+        "history": [
+          {
+            "status": "待核实",
+            "time": "2026-12-15T11:06:55+08:00",
+            "event": "M7"
+          }
+        ]
+      },
+      {
+        "id": "J15",
+        "role": "dispatch",
+        "kind": "route",
+        "title": "预算核算员 · 发现价格说法，需与正式报价交叉核实。",
+        "status": "采纳",
+        "supports": [
+          "J14"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:55+08:00"
+      },
+      {
+        "id": "J16",
+        "role": "dispatch",
+        "kind": "route",
+        "title": "活动策划员 · 核验产物已齐备，可以汇总可行性及执行安排。",
+        "status": "采纳",
+        "supports": [
+          "J9",
+          "J10",
+          "J12",
+          "J13"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:56+08:00"
+      },
+      {
+        "id": "J17",
+        "role": "planner",
+        "kind": "limit",
+        "title": "A 厅预算余 640 元",
+        "status": "采纳",
+        "supports": [
+          "J12",
+          "J2"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:56+08:00"
+      },
+      {
+        "id": "J18",
+        "role": "planner",
+        "kind": "limit",
+        "title": "B 厅预算余 240 元",
+        "status": "采纳",
+        "supports": [
+          "J13",
+          "J2"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:56+08:00"
+      },
+      {
+        "id": "J19",
+        "role": "planner",
+        "kind": "plan",
+        "title": "推荐 A 厅，总价 1,160 元，预算余额 640 元。",
+        "status": "采纳",
+        "supports": [
+          "J9",
+          "J10",
+          "J17",
+          "J18",
+          "J14"
+        ],
+        "conflicts": [],
+        "time": "2026-12-15T11:06:56+08:00"
+      }
+    ],
+    "sources": {
+      "V-A": {
+        "source_id": "V-A",
+        "venue_id": "A",
+        "name": "A 厅（明理厅）",
+        "capacity": 80,
+        "projector_available": true
+      },
+      "S-02": {
+        "source_id": "S-02",
+        "venue_id": "A",
+        "start": "2026-12-18T13:00:00+08:00",
+        "end": "2026-12-18T17:00:00+08:00",
+        "status": "available"
+      },
+      "V-B": {
+        "source_id": "V-B",
+        "venue_id": "B",
+        "name": "B 厅（求知厅）",
+        "capacity": 120,
+        "projector_available": true
+      },
+      "S-04": {
+        "source_id": "S-04",
+        "venue_id": "B",
+        "start": "2026-12-18T13:00:00+08:00",
+        "end": "2026-12-18T17:00:00+08:00",
+        "status": "available"
+      },
+      "Q1-A-rent": {
+        "source_id": "Q1-A-rent",
+        "venue_id": "A",
+        "item": "rent",
+        "unit": "per_event",
+        "unit_price_yuan": 700
+      },
+      "Q1-A-projector": {
+        "source_id": "Q1-A-projector",
+        "venue_id": "A",
+        "item": "projector",
+        "unit": "per_event",
+        "unit_price_yuan": 100
+      },
+      "Q1-A-materials": {
+        "source_id": "Q1-A-materials",
+        "venue_id": "A",
+        "item": "materials",
+        "unit": "per_attendee",
+        "unit_price_yuan": 6
+      },
+      "Q1-B-rent": {
+        "source_id": "Q1-B-rent",
+        "venue_id": "B",
+        "item": "rent",
+        "unit": "per_event",
+        "unit_price_yuan": 900
+      },
+      "Q1-B-projector": {
+        "source_id": "Q1-B-projector",
+        "venue_id": "B",
+        "item": "projector",
+        "unit": "per_event",
+        "unit_price_yuan": 300
+      },
+      "Q1-B-materials": {
+        "source_id": "Q1-B-materials",
+        "venue_id": "B",
+        "item": "materials",
+        "unit": "per_attendee",
+        "unit_price_yuan": 6
+      }
+    },
+    "venue": [
+      {
+        "venue": "A",
+        "capacity": 80,
+        "projector_available": true,
+        "slots": [
+          "S-02"
+        ],
+        "ok": true,
+        "uncertain": false,
+        "reason": "A 厅符合人数、设备与档期要求",
+        "ref": "J9"
+      },
+      {
+        "venue": "B",
+        "capacity": 120,
+        "projector_available": true,
+        "slots": [
+          "S-04"
+        ],
+        "ok": true,
+        "uncertain": false,
+        "reason": "B 厅符合人数、设备与档期要求",
+        "ref": "J10"
+      }
+    ],
+    "cost": [
+      {
+        "venue": "A",
+        "items": [
+          {
+            "label": "场租",
+            "unit": 700,
+            "qty": 1,
+            "subtotal": 700,
+            "ref": "Q1-A-rent"
+          },
+          {
+            "label": "投影",
+            "unit": 100,
+            "qty": 1,
+            "subtotal": 100,
+            "ref": "Q1-A-projector"
+          },
+          {
+            "label": "物料",
+            "unit": 6,
+            "qty": 60,
+            "subtotal": 360,
+            "ref": "Q1-A-materials"
+          }
+        ],
+        "total": 1160,
+        "ref": "J12"
+      },
+      {
+        "venue": "B",
+        "items": [
+          {
+            "label": "场租",
+            "unit": 900,
+            "qty": 1,
+            "subtotal": 900,
+            "ref": "Q1-B-rent"
+          },
+          {
+            "label": "投影",
+            "unit": 300,
+            "qty": 1,
+            "subtotal": 300,
+            "ref": "Q1-B-projector"
+          },
+          {
+            "label": "物料",
+            "unit": 6,
+            "qty": 60,
+            "subtotal": 360,
+            "ref": "Q1-B-materials"
+          }
+        ],
+        "total": 1560,
+        "ref": "J13"
+      }
+    ],
+    "plan": {
+      "outcome": "执行单",
+      "summary": "推荐 A 厅，总价 1,160 元，预算余额 640 元。",
+      "winners": [
+        "A"
+      ],
+      "total": 1160,
+      "balance": 640,
+      "agenda": [
+        {
+          "start": "14:00",
+          "end": "14:15",
+          "activity": "开场介绍：讲座主题与云计算概览"
+        },
+        {
+          "start": "14:15",
+          "end": "15:36",
+          "activity": "核心讲解：云服务模式与典型应用场景"
+        },
+        {
+          "start": "15:36",
+          "end": "16:00",
+          "activity": "互动问答：现场答疑与入门学习建议"
+        }
+      ],
+      "ref": "J19"
+    },
+    "claims": [],
+    "notes": [],
+    "phase": "done",
+    "stats": {
+      "calls": 6,
+      "input": 3148,
+      "output": 140,
+      "last_error": ""
+    }
+  }
+}

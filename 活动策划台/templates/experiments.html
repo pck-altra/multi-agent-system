@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>调度对照实验 · 集议</title><link rel="stylesheet" href="/assets/style.css"></head><body>
+<header><div class="brand"><span class="mark">集</span><strong>调度对照实验</strong></div><a class="light task-link" href="/">返回协作讨论</a></header><main>
+<section class="hero"><div><h1>动态调度与固定轮询</h1><p>每行对应一个案例在指定策略下的一次独立运行。点击运行编号可核查完整证据与计费记录。</p></div></section>
+{% if rows %}<p class="hint">批次 {{ batch }} · 输入与输出均使用 API 返回值</p>
+<div class="experiment-table"><table><thead><tr>{% for label in ['运行编号','判定','轮次','模型调用','输入 Token','输出 Token','总 Token','证据','实际结论'] %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in rows %}<tr><td><a href="{{ url_for('experiment_log',batch=batch,rid=row.id) }}">{{ row.id }}</a></td><td>{{ '通过' if row.passed else '失败' }}</td><td>{{ row.rounds }}</td><td>{{ row.calls }}</td><td>{{ row.input }}</td><td>{{ row.output }}</td><td>{{ row.total }}</td><td>{{ row.evidence }}</td><td>{{ row.result }} {{ row.failed|join('、') }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>当前暂无已完成的实测批次。</p>{% endif %}</main></body></html>

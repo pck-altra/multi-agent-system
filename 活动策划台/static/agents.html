@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>独立任务 · 集议</title><link rel="stylesheet" href="/assets/style.css"><script defer src="/assets/agents.js"></script></head><body>
+<header><div class="brand"><span class="mark">集</span><div><strong>集议</strong><small>校园活动策划台</small></div></div><a class="light task-link" href="/">返回协作讨论</a></header>
+<main><section class="hero"><div><h1>智能体独立任务</h1><p>选择一位成员，单独提交任务并核对业务产物。</p></div></section>
+<div class="solo-layout"><section class="desk"><div class="tabs" aria-label="选择角色"><button type="button" data-role="venue">场地核验员</button><button type="button" data-role="budget">预算核算员</button><button type="button" data-role="planner">活动策划员</button></div>
+<form id="taskForm"><label for="taskText">任务说明</label><p class="hint" id="hint"></p><textarea id="taskText" required maxlength="2400" rows="4"></textarea><div id="budgetOptions" hidden><label>核价对象 <select id="target"><option value="auto">按任务中的场地</option><option value="A">A 厅</option><option value="B">B 厅</option><option value="both">两厅</option></select></label></div>
+<section id="materials" hidden><h3 class="section-title">附上场地核验表与费用表</h3><p class="hint">逐厅填写适用于本次人数、时段的核验结论和费用依据。</p><div id="rows"></div></section>
+<div class="form-bottom"><button class="textbtn" id="sample" type="button">载入本角色示例</button><button id="run" class="primary">运行独立任务 ↗</button></div></form>
+<p id="feedback" role="status"></p><section id="result" aria-live="polite"></section></section>
+<aside><div class="side-head"><h2>单项运行记录</h2></div><div id="archive"></div></aside></div></main></body></html>

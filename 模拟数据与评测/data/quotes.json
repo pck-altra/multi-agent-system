@@ -1,0 +1,54 @@
+{
+  "dataset_version": "sim-v1",
+  "simulated": true,
+  "quote_id": "Q1",
+  "issued_by": "模拟场地服务中心",
+  "event_date_valid_from": "2026-12-18",
+  "event_date_valid_through": "2026-12-18",
+  "currency": "CNY",
+  "tax_included": true,
+  "records": [
+    {
+      "source_id": "Q1-A-rent",
+      "venue_id": "A",
+      "item": "rent",
+      "unit": "per_event",
+      "unit_price_yuan": 700
+    },
+    {
+      "source_id": "Q1-A-projector",
+      "venue_id": "A",
+      "item": "projector",
+      "unit": "per_event",
+      "unit_price_yuan": 100
+    },
+    {
+      "source_id": "Q1-A-materials",
+      "venue_id": "A",
+      "item": "materials",
+      "unit": "per_attendee",
+      "unit_price_yuan": 6
+    },
+    {
+      "source_id": "Q1-B-rent",
+      "venue_id": "B",
+      "item": "rent",
+      "unit": "per_event",
+      "unit_price_yuan": 900
+    },
+    {
+      "source_id": "Q1-B-projector",
+      "venue_id": "B",
+      "item": "projector",
+      "unit": "per_event",
+      "unit_price_yuan": 300
+    },
+    {
+      "source_id": "Q1-B-materials",
+      "venue_id": "B",
+      "item": "materials",
+      "unit": "per_attendee",
+      "unit_price_yuan": 6
+    }
+  ]
+}
