@@ -112,7 +112,7 @@ function detail(id,back=false){
     const mentions=s.messages.filter(x=>x.refs.includes(id));
     if(mentions.length)body+='<h3 class="section-title">相关讨论</h3>'+refs(mentions.map(x=>x.id));
   }else if(m){ body='<p class="meta">'+roles[m.role][0]+' · '+escapeHTML(m.time)+'</p><p>'+escapeHTML(m.text)+'</p>'+refs(m.refs);}
-  else{body='<p class="meta">来源版本 '+escapeHTML(config.source_version)+'</p><pre class="source">'+escapeHTML(JSON.stringify(src,null,2))+'</pre>';}
+  else{body='<p class="meta">来源版本 '+escapeHTML(s.catalog?.rev ? "维护版 "+s.catalog.rev : config.source_version)+'</p><pre class="source">'+escapeHTML(JSON.stringify(src,null,2))+'</pre>';}
   if(detailStack.length>1)body+='<p><button class="textbtn" id="backDetail">← 上一级</button></p>';
   $('detailBody').innerHTML=body;
   if(!$('detail').open)$('detail').showModal();

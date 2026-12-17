@@ -19,7 +19,7 @@ function selectRole(k){
   $('result').replaceChildren();$('feedback').textContent='';window.history.replaceState(null,'','/agents?role='+k);
 }
 function renderRows(rows=[]){
-  $('rows').innerHTML=['A','B'].map(v=>{
+  $('rows').innerHTML=config.venues.map(entry=>entry.venue_id).map(v=>{
     const r=rows.find(x=>x.venue===v)||{};
     return '<fieldset class="matrow" data-v="'+v+'"><legend><label><input type="checkbox" class="include" '+(r.venue?'checked':'')+'> 使用 '+v+' 厅材料</label></legend><label>核验结论<select class="statusField">'+['合格','淘汰','待核实'].map(st=>'<option '+(r.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select></label><label>容量、档期与设备依据<input class="basis" maxlength="400" value="'+esc(r.basis)+'"></label><label>核定总价（元）<input class="total" type="number" min="0" step=".01" value="'+esc(r.total)+'"></label><label>费用表行号或计算明细<input class="priceBasis" maxlength="400" value="'+esc(r.price_basis)+'"></label></fieldset>';
   }).join('');
@@ -73,4 +73,4 @@ $('taskForm').onsubmit=async ev=>{
   try{show(await api('',{role,text:$('taskText').value,venue:$('target').value,rows:readRows()}));await archive();}
   catch(e){$('feedback').textContent=e.message;}finally{lock(false);}
 };
-(async()=>{try{config=await api('/config');renderRows();const params=new URLSearchParams(location.search);displayRole(Object.hasOwn(names,params.get('role'))?params.get('role'):'venue');await archive();if(params.has('task'))show(await api('/'+encodeURIComponent(params.get('task'))));}catch(e){$('feedback').textContent=e.message;}})();
+(async()=>{try{config=await api('/config');$('target').replaceChildren(new Option('按任务中的场地','auto'),...config.venues.map(v=>new Option(v.name,v.venue_id)),new Option('全部场馆','both'));renderRows();const params=new URLSearchParams(location.search);displayRole(Object.hasOwn(names,params.get('role'))?params.get('role'):'venue');await archive();if(params.has('task'))show(await api('/'+encodeURIComponent(params.get('task'))));}catch(e){$('feedback').textContent=e.message;}})();

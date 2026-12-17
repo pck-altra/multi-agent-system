@@ -20,12 +20,12 @@ def attachment(s,key,value):
     return key
 
 def planner_inputs(s,rows,mid):
-    if not isinstance(rows,list) or not 1<=len(rows)<=2:raise InputError('请附上至少一个候选场地的核验行。')
+    if not isinstance(rows,list) or not 1<=len(rows)<=len(e.venue_ids(s)):raise InputError('请附上至少一个候选场地的核验行。')
     seen=set(); s['venue']=[]; s['cost']=[]
     for row in rows:
         if not isinstance(row,dict):raise InputError('材料行格式错误。')
         v=row.get('venue'); status=row.get('status'); basis=row.get('basis')
-        if v not in ('A','B') or v in seen:raise InputError('场地须为互不重复的 A 厅或 B 厅。')
+        if v not in e.venue_ids(s) or v in seen:raise InputError('请选择互不重复的已登记场馆。')
         seen.add(v)
         if status not in ('合格','淘汰','待核实') or not isinstance(basis,str) or not basis.strip():raise InputError(f'{v} 厅缺少核验结论或依据。')
         src=attachment(s,f'IN-V-{v}',{'来源':'用户提供的场地核验行','场地':v,'状态':status,'依据':basis})
@@ -38,15 +38,15 @@ def planner_inputs(s,rows,mid):
         jid=e.evidence(s,'user','provided_cost',f'{v} 厅核定 {e.money(total)} 元','采纳',[src,mid,jid])
         s['cost'].append(dict(venue=v,total=total,items=[],ref=jid))
 
-def run(role,text,options):
+def run(role,text,options,catalog=None):
     if not isinstance(role,str) or role not in e.ROLE:raise InputError('请选择一个已注册角色。')
     if not isinstance(text,str) or not 0<len(text.strip())<=2400:raise InputError('请输入 1 至 2400 字的任务。')
-    s=e.fresh(); s['role']=role; s['task']=text.strip(); s['task_options']={'venue':options.get('venue','auto')}
+    s=e.fresh(catalog); s['role']=role; s['task']=text.strip(); s['task_options']={'venue':options.get('venue','auto')}
     mid=e.say(s,'user',s['task'])
     scope={'venue':'按条件核验指定场地或所有候选、引用台账与档期并交付核验表。',
            'budget':'按 Q1 核算指定场地的场租、投影及物料，列出明细、总价、预算余额和依据。',
            'planner':'根据用户提供的场地表和费用表比较合格候选，选择低价场地、生成议程或说明阻塞。'}
-    fields,claims,note=extract(text,{},s['stats'],task_scope=scope[role])
+    fields,claims,note=extract(text,{},s['stats'],task_scope=scope[role],venues=e.venue_ids(s))
     required={'venue':['date','start','end','attendees','projector'],'budget':['date','attendees','projector'],'planner':e.NEED}[role]
     missing=[e.LABEL[k] for k in required if k not in fields]
     if missing:raise InputError('请在任务中补充：'+'、'.join(missing)+'。')
@@ -57,33 +57,37 @@ def run(role,text,options):
     if note:
         s['notes'].append(e.evidence(s,'user','note',note,'待核实',[mid]))
     if role=='budget':
-        if not e.QUOTE['event_date_valid_from']<=fields['date']<=e.QUOTE['event_date_valid_through']:
-            jid=e.evidence(s,'budget','cost','Q1 未覆盖该活动日期，无法确认费用。','待核实',[mid,attachment(s,'Q1-有效期',{k:e.QUOTE[k] for k in ('quote_id','event_date_valid_from','event_date_valid_through')})])
-            e.say(s,role,'需要适用于活动日期的新报价。',[jid])
-        else:
-            selected=options.get('venue','auto')
-            if selected not in ('A','B','both','auto'):raise InputError('核价对象须为 A 厅、B 厅或两厅。')
-            mentions=set(re.findall(r'([AB])\s*厅',text,re.I))
-            mentions={v.upper() for v in mentions}
-            targets=sorted(mentions) if selected=='auto' else ['A','B'] if selected=='both' else [selected]
-            if not targets and ('两厅' in text or '两个场地' in text):targets=['A','B']
-            if not targets:raise InputError('请指明需要核价的场地，或从核价对象中选择。')
-            if mentions and not mentions.issubset(targets):raise InputError('任务中的场地与所选核价对象冲突，请统一。')
-            s['venue']=[]
-            for v in targets:
-                src=attachment(s,'IN-'+v,{'来源':'用户指定的核价对象','场地':v})
-                ref=e.evidence(s,'user','target',v+' 厅费用测算','采纳',[mid,src])
-                s['venue'].append(dict(venue=v,ok=True,ref=ref))
-            for c in claims:
-                jid=e.evidence(s,'user','claim',f"{c['venue']} 厅{e.ITEM[c['item']]}报价 {c['price']} 元",'待核实',[mid])
-                s['claims'].append({**c,'id':jid});e.review_agent(s)
-            e.budget_agent(s)
-            if 'budget' in fields:
-                for c in s['cost']:
-                    delta=fields['budget']-c['total'];c['balance']=delta
-                    c['budget_ref']=e.evidence(s,role,'limit',f"{c['venue']} 厅预算差额 {e.money(delta)} 元",'采纳' if delta>=0 else '拒绝',[c['ref'],s['origins']['budget']])
+        selected=options.get('venue','auto')
+        if selected not in [*e.venue_ids(s),'both','auto']:raise InputError('请选择已登记场馆。')
+        mentions=set(re.findall(r'([A-Z][A-Z0-9]{0,11})\s*厅',text,re.I))
+        mentions={v.upper() for v in mentions}
+        targets=sorted(mentions) if selected=='auto' else e.venue_ids(s) if selected=='both' else [selected]
+        if not targets and ('两厅' in text or '两个场地' in text):targets=['A','B']
+        if not targets or set(targets)-set(e.venue_ids(s)):raise InputError('请指明需要核价的场地，或从核价对象中选择。')
+        if mentions and not mentions.issubset(targets):raise InputError('任务中的场地与所选核价对象冲突，请统一。')
+        s['venue']=[]
+        for v in targets:
+            src=attachment(s,'IN-'+v,{'来源':'用户指定的核价对象','场地':v})
+            ref=e.evidence(s,'user','target',v+' 厅费用测算','采纳',[mid,src])
+            s['venue'].append(dict(venue=v,ok=True,ref=ref))
+        for c in claims:
+            jid=e.evidence(s,'user','claim',f"{c['venue']} 厅{e.ITEM[c['item']]}报价 {c['price']} 元",'待核实',[mid])
+            s['claims'].append({**c,'id':jid});e.review_agent(s)
+        if len(targets)==1:
+            start,end=e.validity(s,targets[0])
+            if not start<=fields['date']<=end:
+                src=attachment(s,'Q1-有效期',{'venue_id':targets[0],'from':start,'through':end})
+                jid=e.evidence(s,role,'cost','缺少适用于活动日期的报价。','待核实',[mid,src])
+                e.say(s,role,'请提供适用于活动日期的新报价。',[jid])
+                s.update(phase='done',updated=e.now())
+                return s
+        e.budget_agent(s)
+        if 'budget' in fields:
+            for c in s['cost']:
+                delta=fields['budget']-c['total'];c['balance']=delta
+                c['budget_ref']=e.evidence(s,role,'limit',f"{c['venue']} 厅预算差额 {e.money(delta)} 元",'采纳' if delta>=0 else '拒绝',[c['ref'],s['origins']['budget']])
     elif role=='venue':
-        targets={v.upper() for v in re.findall(r'([AB])\s*厅',text,re.I)}
+        targets={v.upper() for v in re.findall(r'([A-Z][A-Z0-9]{0,11})\s*厅',text,re.I)}
         e.venue_agent(s,targets=targets or None)
     else:
         planner_inputs(s,options.get('rows'),mid);e.plan_agent(s)

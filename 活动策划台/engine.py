@@ -12,16 +12,25 @@ VENUES=load('venues')['records']
 SLOTS=load('availability')['records']
 QUOTE=load('quotes')
 EXAMPLE=load('requests')['records'][0]
-RAW={r['source_id']:r for r in VENUES+SLOTS+QUOTE['records']}
 LABEL={'title':'活动名称','date':'活动日期','start':'开始时间','end':'结束时间','projector':'投影需求','attendees':'人数','budget':'预算'}
 ITEM={'rent':'场租','projector':'投影','materials':'物料'}
 ROLE={'venue':'场地核验员','budget':'预算核算员','planner':'活动策划员'}
 NEED=['date','start','end','attendees','budget','projector']
 
+SEED=dict(venues=VENUES,slots=SLOTS,quote=QUOTE,validity={},rev=0)
+
+def data_for(s): return s.get('catalog',SEED)
+
+def validity(s,vid):
+    data=data_for(s);q=data['quote']
+    return data['validity'].get(vid,[q['event_date_valid_from'],q['event_date_valid_through']])
+
+def venue_ids(s): return [v['venue_id'] for v in data_for(s)['venues']]
+
 def now(): return datetime.now(TZ).isoformat(timespec='seconds')
 def money(n): return f'{n:,.2f}'.rstrip('0').rstrip('.')
-def fresh():
-    return dict(id=str(uuid4()),rev=0,created=now(),updated=now(),fields={},origins={},messages=[],ledger=[],sources={},
+def fresh(catalog=None):
+    return dict(**({'catalog':catalog} if catalog is not None else {}),id=str(uuid4()),rev=0,created=now(),updated=now(),fields={},origins={},messages=[],ledger=[],sources={},
                 venue=None,cost=None,plan=None,claims=[],notes=[],phase='input',stats={'calls':0,'input':0,'output':0,'last_error':''})
 def say(s,role,text,refs=()):
     entry={'id':f"M{len(s['messages'])+1}",'time':now(),'role':role,'text':text,'refs':list(refs)}
@@ -31,8 +40,10 @@ def evidence(s,role,kind,title,status,refs,conflicts=()):
     row={'id':f"J{len(s['ledger'])+1}",'role':role,'kind':kind,'title':title,'status':status,
          'supports':list(dict.fromkeys(refs)),'conflicts':list(dict.fromkeys(conflicts)),'time':now()}
     s['ledger'].append(row)
-    for ref in row['supports']+row['conflicts']:
-        if ref in RAW: s['sources'][ref]=RAW[ref]
+    data=data_for(s)
+    refs=set(row['supports']+row['conflicts'])
+    for src in data['venues']+data['slots']+data['quote']['records']:
+        if src['source_id'] in refs:s['sources'][src['source_id']]=src
     return row['id']
 def record(s,id):
     return next(x for x in s['ledger'] if x['id']==id)
@@ -54,7 +65,7 @@ def wanted(s):
 
 def receive(s,text):
     mid=say(s,'user',text)
-    changes,claims,note=extract(text,s['fields'],s['stats'])
+    changes,claims,note=extract(text,s['fields'],s['stats'],venues=venue_ids(s))
     changed={k for k,v in changes.items() if s['fields'].get(k)!=v}
     for k in sorted(changed):
         old=s['origins'].get(k)
@@ -105,10 +116,10 @@ def grounded(s,role,context,options):
 
 def venue_agent(s,targets=None):
     f=s['fields']; orig=s['origins']; result=[]; lines=[]
-    for v in VENUES:
+    for v in data_for(s)['venues']:
         vid=v['venue_id']
         if targets is not None and vid not in targets:continue
-        slots=[a for a in SLOTS if a['venue_id']==vid and a['start'][:10]==f['date']]
+        slots=[a for a in data_for(s)['slots'] if a['venue_id']==vid and a['start'][:10]==f['date']]
         covering=[a for a in slots if a['start'][11:16]<=f['start'] and a['end'][11:16]>=f['end']]
         available=any(a['status']=='available' for a in covering)
         reasons=[]
@@ -127,9 +138,10 @@ def venue_agent(s,targets=None):
 
 def review_agent(s):
     claim=s['claims'].pop(0); row=record(s,claim['id']); vid=claim['venue']
-    quote=next((x for x in QUOTE['records'] if x['venue_id']==vid and x['item']==claim['item']),None)
+    quote=next((x for x in data_for(s)['quote']['records'] if x['venue_id']==vid and x['item']==claim['item']),None)
     date=s['fields'].get('date','')
-    if not quote or not (QUOTE['event_date_valid_from']<=date<=QUOTE['event_date_valid_through']):
+    start,end=validity(s,vid)
+    if not quote or not start<=date<=end:
         msg='当前活动日期缺少适用的正式报价，该说法保留为待核实。'
         if row['id'] not in s['notes']: s['notes'].append(row['id'])
     else:
@@ -146,17 +158,24 @@ def budget_agent(s):
     for v in s['venue']:
         if not v['ok']: continue
         vid=v['venue']; items=[]; total=0; refs=[v['ref'],s['origins']['attendees'],s['origins']['projector']]
-        for q in QUOTE['records']:
+        start,end=validity(s,vid)
+        if not start<=f['date']<=end:
+            source='Q1-'+vid+'-validity'
+            s['sources'][source]={'from':start,'through':end}
+            jid=evidence(s,'budget','cost',vid+' 厅缺少适用于活动日期的报价','待核实',[source,v['ref'],s['origins']['date']])
+            lines.append(record(s,jid)['title'])
+            continue
+        for q in data_for(s)['quote']['records']:
             if q['venue_id']!=vid or (q['item']=='projector' and not f['projector']): continue
             qty=f['attendees'] if q['unit']=='per_attendee' else 1
-            subtotal=qty*q['unit_price_yuan']; total+=subtotal; refs.append(q['source_id'])
+            subtotal=round(qty*q['unit_price_yuan'],2); total=round(total+subtotal,2); refs.append(q['source_id'])
             items.append(dict(label=ITEM[q['item']],unit=q['unit_price_yuan'],qty=qty,subtotal=subtotal,ref=q['source_id']))
         msg=f"{vid} 厅费用合计 {money(total)} 元"
         jid=evidence(s,'budget','cost',msg,'采纳',refs)
         result.append(dict(venue=vid,items=items,total=total,ref=jid))
         lines.append(msg+'。')
     s['cost']=result
-    say(s,'budget',grounded(s,'budget',result,lines),[r['ref'] for r in result])
+    say(s,'budget',grounded(s,'budget',result,lines),[r['ref'] for r in result]+[j['id'] for j in s['ledger'] if j['kind']=='cost' and j['status']=='待核实'])
 
 def plan_agent(s):
     f=s['fields']; candidates=[]; refs=[v['ref'] for v in s['venue']]
@@ -168,7 +187,9 @@ def plan_agent(s):
         if delta>=0: candidates.append(c)
     best=min((c['total'] for c in candidates),default=None)
     winners=[c['venue'] for c in candidates if c['total']==best]
-    uncertain=s['notes'] or any(v['uncertain'] for v in s['venue'])
+    unpriced=[j['id'] for j in s['ledger'] if j['kind']=='cost' and j['status']=='待核实']
+    refs+=unpriced
+    uncertain=s['notes'] or unpriced or any(v['uncertain'] for v in s['venue'])
     result='阶段性安排' if uncertain else ('执行单' if winners else '无可行场地')
     summary=('推荐 '+'、'.join(x+' 厅' for x in winners)+f'，总价 {money(best)} 元，预算余额 {money(f["budget"]-best)} 元。' if winners else
              '需补充资料后再确定场地。' if uncertain else '所有候选均未同时满足场地和预算要求。')

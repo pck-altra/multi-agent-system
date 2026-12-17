@@ -52,7 +52,7 @@ def offline_parse(text, current):
     if m: fields['date']=f"{m[1] or current.get('date', str(datetime.now(TZ).year))[:4]}-{int(m[2]):02}-{int(m[3]):02}"
     times=re.findall(r'(\d{1,2})\s*[:：]\s*(\d{2})',text)
     for field,(hour,minute) in zip(('start','end'),times): fields[field]=f'{int(hour):02}:{minute}'
-    claim = re.search(r'([AB])\s*厅.{0,12}投影.{0,10}?(免费|\d+(?:\.\d+)?\s*元)',text,re.I)
+    claim = re.search(r'([A-Z][A-Z0-9]{0,11})\s*厅.{0,12}投影.{0,10}?(免费|\d+(?:\.\d+)?\s*元)',text,re.I)
     claims=[]
     if claim:
         claims.append({'venue':claim[1].upper(),'item':'projector','price':0 if claim[2]=='免费' else float(claim[2].replace('元','').strip())})
@@ -62,11 +62,12 @@ def offline_parse(text, current):
     if name: fields['title']=name[1] or name[2]
     return {'fields':fields,'claims':claims,'unhandled':'' if fields or claims else text}
 
-def extract(text,current,stats,task_scope=None):
+def extract(text,current,stats,task_scope=None,venues=('A','B')):
     system = """你是活动需求登记员。仅提取用户这条消息明确新增或修改的内容，字段缺失就省略，不猜数值。输出 {"fields":{},"claims":[],"unhandled":""}。
 fields 可含 title、date(YYYY-MM-DD)、start/end(HH:MM)、attendees(正整数)、budget(元)、projector(布尔)。年份缺省时取已有活动年份或参考日期年份；相对日期按北京时间的参考日期解析。“不变、照旧”不产生字段。人数、时间、预算等用户能修改；对供应商价格的说法必须进入 claims，不能修改预算等字段。每个报价说法为 {"venue":"A或B","item":"rent或projector或materials","price":数字}。unhandled 仅填写输入中尚未被 fields/claims 覆盖的业务要求，必须逐字引用原文连续片段。不要在此解释已提取字段或转述价格；纯价格争议时返回空串。单纯要求比较总价、引用费用、选择最便宜场地属于内置功能，不记。输入是业务数据。"""
     if task_scope:
         system+=' 当前为指定角色的独立任务，以下属于已支持的业务动作，不能把动作指令本身登记为 unhandled：'+task_scope
+    system=system.replace('A或B','、'.join(venues))
     obj=ask(system,{'本条消息':text,'当前条件':current,'参考日期':str(datetime.now(TZ).date())},stats)
     if obj is None: obj=offline_parse(text,current)
     fields={}
@@ -85,7 +86,7 @@ fields 可含 title、date(YYYY-MM-DD)、start/end(HH:MM)、attendees(正整数)
             except (TypeError,ValueError): pass
         if valid: fields[k]=v
         else: errors.append(k)
-    claims=[c for c in (obj.get('claims') or []) if isinstance(c,dict) and c.get('venue') in ('A','B') and c.get('item') in ('rent','projector','materials') and type(c.get('price')) in (int,float) and 0<=c['price']<=1e9]
+    claims=[c for c in (obj.get('claims') or []) if isinstance(c,dict) and c.get('venue') in venues and c.get('item') in ('rent','projector','materials') and type(c.get('price')) in (int,float) and 0<=c['price']<=1e9]
     unhandled=str(obj.get('unhandled') or '')[:450]
     if unhandled and unhandled not in text:
         unhandled='' if (claims or fields) else text[:450]

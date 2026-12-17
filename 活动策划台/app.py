@@ -11,6 +11,7 @@ from flask import Flask, abort, jsonify, request, render_template, send_from_dir
 import engine
 import model
 import solo
+import catalog
 
 ROOT=Path(__file__).resolve().parent
 LOCAL=ROOT/'.local'
@@ -47,6 +48,29 @@ def init_db():
     execute(f'CREATE TABLE IF NOT EXISTS {TABLE} (id VARCHAR(36) PRIMARY KEY, rev INTEGER NOT NULL, updated VARCHAR(40) NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL)')
     execute('CREATE TABLE IF NOT EXISTS campus_agent_tasks (id VARCHAR(36) PRIMARY KEY, updated VARCHAR(40) NOT NULL, role VARCHAR(12) NOT NULL, body TEXT NOT NULL)')
 
+    execute('CREATE TABLE IF NOT EXISTS campus_venue_catalog (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, body TEXT NOT NULL)')
+    execute('INSERT INTO campus_venue_catalog (id,rev,body) VALUES (1,0,?) ON CONFLICT (id) DO NOTHING',(json.dumps(engine.SEED,ensure_ascii=False),))
+
+def current_catalog():
+    return json.loads(execute('SELECT body FROM campus_venue_catalog WHERE id=1',fetch=True)[0][0])
+
+@app.get('/venues')
+def venue_page(): return app.send_static_file('venues.html')
+
+@app.route('/api/catalog',methods=['GET','POST'])
+def manage_catalog():
+    current=current_catalog()
+    if request.method=='GET':return jsonify(current)
+    payload=request.get_json()
+    if not isinstance(payload,dict):abort(400)
+    if payload.get('rev')!=current['rev']:return jsonify(error='资料已更新，请重新加载后编辑。'),409
+    try: updated=catalog.update(current,payload)
+    except ValueError as err:return jsonify(error=str(err)),400
+    count=execute('UPDATE campus_venue_catalog SET rev=?,body=? WHERE id=1 AND rev=?',
+                  (updated['rev'],json.dumps(updated,ensure_ascii=False),current['rev']))
+    if not count:return jsonify(error='保存时出现其他更新，请重新加载。'),409
+    return jsonify(updated)
+
 @app.get('/experiments')
 def experiments():
     reports=sorted((ROOT/'评测记录').glob('*/results.json'))
@@ -64,13 +88,13 @@ def experiment_log(batch,rid):
 def agent_page(): return app.send_static_file('agents.html')
 
 @app.get('/api/tasks/config')
-def task_config(): return jsonify(examples=solo.EXAMPLES,rows=solo.SAMPLE_ROWS)
+def task_config(): return jsonify(examples=solo.EXAMPLES,rows=solo.SAMPLE_ROWS,venues=current_catalog()['venues'])
 
 @app.post('/api/tasks')
 def create_task():
     data=request.get_json()
     if not isinstance(data,dict): abort(400)
-    try: result=solo.run(data.get('role'),data.get('text'),data)
+    try: result=solo.run(data.get('role'),data.get('text'),data,current_catalog())
     except solo.InputError as err: return jsonify(error=str(err)),400
     execute('INSERT INTO campus_agent_tasks (id,updated,role,body) VALUES (?,?,?,?)',
             (result['id'],result['updated'],result['role'],json.dumps(result,ensure_ascii=False)))
@@ -125,7 +149,7 @@ def sessions():
 
 @app.post('/api/sessions')
 def create():
-    s=engine.fresh()
+    s=engine.fresh(current_catalog())
     execute(f'INSERT INTO {TABLE} (id,rev,updated,title,body) VALUES (?,?,?,?,?)',
             (s['id'],0,s['updated'],'新活动',json.dumps(s,ensure_ascii=False)))
     return jsonify(s),201
